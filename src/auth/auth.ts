@@ -223,3 +223,7 @@ export async function confirmEmail(ctx: AppContext, userId: string, code: string
   await ctx.pool.query('UPDATE users SET email_verified_at = now() WHERE id = $1', [userId]);
   await audit(ctx.pool, { type: 'user', id: userId }, 'auth.email_verified', { type: 'user', id: userId });
 }
+
+export async function logout(ctx: AppContext, token: string): Promise<void> {
+  await ctx.pool.query('UPDATE sessions SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL', [hashToken(ctx, token)]);
+}

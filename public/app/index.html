@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3a0d63">
+  <meta name="description" content="Your cooperative savings and loan balance">
+  <title>EvesLedger</title>
+  <link rel="manifest" href="/app/{{SLUG}}/manifest.webmanifest">
+  <link rel="icon" href="/app/static/icon.svg?v={{V}}" type="image/svg+xml">
+  <link rel="stylesheet" href="/app/static/app.css?v={{V}}">
+</head>
+<body data-slug="{{SLUG}}">
+  <header class="bar">
+    <span class="brand"><span class="mark" aria-hidden="true"></span>EvesLedger</span>
+    <button id="logout" class="link-btn on-dark" type="button" hidden>Sign out</button>
+  </header>
+  <div id="coop" class="coop"></div>
+  <main id="app" aria-live="polite">
+    <p class="loading">Loading…</p>
+  </main>
+  <noscript><p class="notice">Please turn on JavaScript to use EvesLedger.</p></noscript>
+  <script src="/app/static/app.js?v={{V}}" defer></script>
+</body>
+</html>

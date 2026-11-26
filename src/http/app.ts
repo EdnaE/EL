@@ -9,6 +9,9 @@ import { importMembers } from '../members/import.js';
 import { SpreadsheetError } from '../lib/spreadsheet.js';
 import { DeductionError, postDeductions, uploadDeductions } from '../deductions/deductions.js';
 import { normaliseNgPhone } from '../lib/phone.js';
+import { memberSummary } from '../members/summary.js';
+import { registerMemberApp } from './member-app.js';
+import { lagosDate } from '../lib/dates.js';
 import { formatNaira, toDb } from '../lib/money.js';
 
 declare module 'fastify' {
@@ -31,7 +34,10 @@ export function buildApp(ctx: AppContext, opts: { logger?: boolean } = {}): Fast
   const app = Fastify({ logger: opts.logger ?? false, bodyLimit: 2 * 1024 * 1024, trustProxy: true });
 
   app.addHook('onSend', async (_req, reply) => {
-    for (const [k, v] of Object.entries(SECURITY_HEADERS)) reply.header(k, v);
+    for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
+      if (k === 'cache-control' && reply.hasHeader(k)) continue; // static files set their own caching
+      reply.header(k, v);
+    }
   });
   app.addContentTypeParser(['text/csv', 'text/plain'], { parseAs: 'string' }, (_req, body, done) => done(null, body));
   app.addContentTypeParser([XLSX_MIME, 'application/octet-stream'], { parseAs: 'buffer' }, (_req, body, done) => done(null, body));
@@ -114,7 +120,25 @@ export function buildApp(ctx: AppContext, opts: { logger?: boolean } = {}): Fast
     return { status: 'verified' };
   });
 
+  registerMemberApp(app);
+
+  app.get<{ Params: { slug: string } }>('/public/coops/:slug', async (req, reply) => {
+    const { rows } = await ctx.pool.query<{ id: string; name: string }>('SELECT id, name FROM cooperatives WHERE slug = $1', [req.params.slug]);
+    if (!rows[0]) return reply.code(404).send({ error: 'not found' });
+    return rows[0];
+  });
+
+  app.post('/auth/logout', async (req) => {
+    const h = req.headers.authorization;
+    if (h?.startsWith('Bearer ')) await auth.logout(ctx, h.slice(7));
+    return { status: 'signed_out' };
+  });
+
   // ---------------------------------------------------------------- member: own records only
+  app.get('/me/summary', { preHandler: requireUser(['member']) }, async (req) =>
+    memberSummary(ctx.pool, req.user!.memberId!, lagosDate(ctx.now())),
+  );
+
   app.get('/me/balance', { preHandler: requireUser(['member']) }, async (req) => {
     const memberId = req.user!.memberId!;
     const bal = await getBalances(ctx.pool, memberId);
