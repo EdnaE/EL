@@ -1,0 +1,19 @@
+/* Frame around the app for the clickable demo page only. */
+.demo-note, .demo-panel {
+  max-width: 480px; margin: 0 auto;
+  padding-block: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  font-size: .95rem; color: var(--ink);
+}
+.demo-note p, .demo-panel p { margin: 0 0 8px; }
+.demo-note strong { color: var(--purple-800); }
+.demo-code { font-variant-numeric: tabular-nums; letter-spacing: 2px; background: var(--gold-soft); color: var(--purple-950); padding: 1px 8px; border-radius: 6px; font-weight: 800; }
+.demo-panel { border-top: 2px dashed var(--line); padding-top: 20px; padding-bottom: 40px; }
+.demo-panel h2 { font-size: 1rem; margin: 0 0 6px; }
+.demo-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.demo-actions .btn { width: auto; flex: 1 1 200px; }
+.demo-actions .btn.ghost { background: var(--card); color: var(--purple-800); border: 2px solid var(--line); }
+#demo-sms { min-height: 1.4em; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; color: var(--muted); }
+#demo-sms:empty { display: none; }
+main { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }

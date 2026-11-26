@@ -1,7 +1,7 @@
 // EvesLedger member app. Plain JS, no framework. All text is added as text nodes, never parsed as HTML.
 'use strict';
 (() => {
-  const slug = document.body.dataset.slug;
+  const slug = document.body.dataset.slug || window.EL_SLUG;
   const main = document.getElementById('app');
   const coopLine = document.getElementById('coop');
   const logoutBtn = document.getElementById('logout');
@@ -274,6 +274,7 @@
     home();
   }
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => undefined);
+  if (window.EL_DEMO) window.EL_refresh = () => { if (store.get(K.token)) home(); };
+  else if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => undefined);
   boot();
 })();

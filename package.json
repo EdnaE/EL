@@ -9,7 +9,8 @@
     "migrate": "tsx src/db/migrate-cli.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.test.json",
-    "seed:demo": "tsx src/scripts/seed-demo.ts"
+    "seed:demo": "tsx src/scripts/seed-demo.ts",
+    "build:demo": "tsx src/scripts/build-demo.ts"
   },
   "repository": {
     "type": "git",
