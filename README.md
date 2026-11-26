@@ -2,29 +2,53 @@
 
 Contributions and loans ledger for Nigerian cooperatives. **EL records money; it never holds it.** See `CLAUDE.md` for the rules.
 
-## Run it locally
+## Run it on your own computer
 
-Needs Node 20+ and PostgreSQL 16.
+The code lives on GitHub. To run it you need a copy of that code in a folder on your own computer: the "project folder".
+
+### 1. Install the tools (once)
+
+- **Node.js 22 LTS**: https://nodejs.org
+- **PostgreSQL 16**: https://www.postgresql.org/download/ (remember the password you give the `postgres` user)
+- **Git**: https://git-scm.com/downloads
+
+### 2. Get the code into a folder
+
+Open a terminal (Windows: "Git Bash" or PowerShell; Mac: Terminal), go to where you keep projects, and run:
 
 ```bash
+git clone -b claude/clever-pasteur-wt6c2p https://github.com/EdnaE/EL.git
+cd EL
 npm install
-cp .env.example .env            # then fill in values
-createdb el_dev && createdb el_test
-npm run migrate                 # uses DATABASE_URL
-npm run dev                     # http://localhost:3000/healthz
-npm test                        # uses TEST_DATABASE_URL (default postgres://el:el@localhost:5432/el_test)
 ```
 
-To see the member app with demo data:
+That `EL` folder is the project folder. Every command below is run from inside it.
+
+### 3. Create the database (once)
+
+Open **SQL Shell (psql)** (installed with PostgreSQL), sign in as `postgres`, and run:
+
+```sql
+CREATE ROLE el LOGIN PASSWORD 'el';
+CREATE DATABASE el_dev OWNER el;
+CREATE DATABASE el_test OWNER el;
+```
+
+### 4. Settings (once)
+
+Copy `.env.example` to a new file called `.env` in the project folder, then change `CODE_PEPPER` to any long random text. `.env` is never committed.
+
+### 5. Run it
 
 ```bash
-npm run seed:demo               # creates "NAMA Staff Cooperative (demo)"
-npm run dev                     # then open http://localhost:3000/app/nama-demo
+npm run migrate                 # set up the tables
+npm run seed:demo               # demo data: "NAMA Staff Cooperative (demo)"
+npm run dev                     # start the server; leave this window open
 ```
 
-Sign in with **0803 123 4567**. With `SMS_PROVIDER=console` the 6-digit code is printed in the server log.
+Open http://localhost:3000/app/nama-demo in your browser and sign in with **0803 123 4567**. The 6-digit code is printed in the terminal window running `npm run dev` (look for `[sms] ... code is`). To see it as a phone would, press F12 in Chrome and click the phone icon.
 
-The test run drops and rebuilds the test database's schema. It refuses to run against a database whose name doesn't contain "test".
+To run the tests: `npm test`. The test run drops and rebuilds the `el_test` database. It refuses to run against a database whose name doesn't contain "test".
 
 ## What's built
 

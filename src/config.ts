@@ -21,6 +21,10 @@ const schema = z.object({
 export type Config = z.infer<typeof schema>;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  // Read .env from the project folder if there is one (real environment variables win).
+  if (env === process.env) {
+    try { process.loadEnvFile(); } catch { /* no .env file: use the environment as it is */ }
+  }
   const parsed = schema.safeParse(env);
   if (!parsed.success) {
     throw new Error(`invalid configuration: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
