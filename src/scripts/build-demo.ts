@@ -11,7 +11,7 @@ const out = process.argv[2] ?? path.join(root, 'dist/member-app-demo.html');
 const css = read('public/app/app.css') + '\n' + read('public/demo/demo.css');
 const mock = read('public/demo/mock.js');
 const app = read('public/app/app.js');
-for (const [name, js] of [['mock.js', mock], ['app.js', app]]) {
+for (const [name, js] of [['mock.js', mock], ['app.js', app]] as const) {
   if (/<\/script/i.test(js)) throw new Error(`${name} contains </script and cannot be inlined`);
 }
 

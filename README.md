@@ -48,6 +48,8 @@ npm run dev                     # start the server; leave this window open
 
 Open http://localhost:3000/app/nama-demo in your browser and sign in with **0803 123 4567**. The 6-digit code is printed in the terminal window running `npm run dev` (look for `[sms] ... code is`). To see it as a phone would, press F12 in Chrome and click the phone icon.
 
+To rebuild the clickable demo page (the real member app with a stand-in server and example data, no install needed to view it): `npm run build:demo -- demo.html`.
+
 To run the tests: `npm test`. The test run drops and rebuilds the `el_test` database. It refuses to run against a database whose name doesn't contain "test".
 
 ## What's built
