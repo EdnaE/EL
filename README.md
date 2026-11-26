@@ -45,8 +45,6 @@ All the money test cases in CLAUDE.md are in `test/money-cases.test.ts`. CI (`.g
 - A real email provider (only a console mailer exists), rate limiting. Old `.xls` files are refused (save as `.xlsx`).
 - Testing against the Paystack/Monnify sandboxes. Signature checks and payload parsing follow the gateways' documented formats but have only run against fixtures here.
 
-## Assumptions to confirm
-
 ## Decided
 
 - Loan interest is a **flat percentage of the principal for the whole loan**, entered on each application (0–100%), charged up front and split evenly across instalments. Example: ₦60,000 at 5% over 6 months → ₦3,000 interest, 6 × ₦10,500.
