@@ -1,19 +1,19 @@
 import type { AppContext } from '../context.js';
 import { withTransaction } from '../db/pool.js';
 import { audit, type Actor } from '../audit.js';
-import { parseCsvObjects } from '../lib/csv.js';
+import { readTable } from '../lib/spreadsheet.js';
 import { isEmail, normaliseNgPhone } from '../lib/phone.js';
 
 export interface ImportRowError { line: number; staffNumber: string; error: string }
 export interface ImportResult { created: number; errors: ImportRowError[] }
 
 /**
- * Import members from a CSV export of the coop's Excel register.
+ * Import members from the coop's register: an .xlsx file (first sheet) or CSV.
  * Required columns: staff_number, full_name, phone. Optional: email, coop_id.
  * All-or-nothing: if any row is invalid, nothing is imported and every problem is reported.
  */
-export async function importMembersCsv(ctx: AppContext, actor: Actor, cooperativeId: string, csv: string): Promise<ImportResult> {
-  const { header, records } = parseCsvObjects(csv);
+export async function importMembers(ctx: AppContext, actor: Actor, cooperativeId: string, file: string | Buffer): Promise<ImportResult> {
+  const { header, records } = await readTable(file);
   for (const col of ['staff_number', 'full_name', 'phone']) {
     if (!header.includes(col)) return { created: 0, errors: [{ line: 1, staffNumber: '', error: `missing column ${col}` }] };
   }

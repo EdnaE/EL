@@ -24,14 +24,3 @@ export function parseCsv(text: string): string[][] {
   if (row.some((c) => c !== '')) rows.push(row);
   return rows;
 }
-
-/** Parse CSV with a header row into objects keyed by normalised header (lowercase, spaces → _). */
-export function parseCsvObjects(text: string): { header: string[]; records: Record<string, string>[] } {
-  const [head, ...rest] = parseCsv(text);
-  if (!head) return { header: [], records: [] };
-  const header = head.map((h) => h.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''));
-  return {
-    header,
-    records: rest.map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? '']))),
-  };
-}

@@ -30,10 +30,14 @@ describe('money', () => {
 
 describe('loan schedule', () => {
   it('sums exactly to principal + interest with kobo rounding', () => {
-    const s = buildSchedule(D(10000), D(7), 7, '2026-01-31');
-    expect(s.interest.toFixed(2)).toBe('408.33');
+    const s = buildSchedule(D(10000), D(7), 7, '2026-01-31'); // flat 7% of principal, whole loan
+    expect(s.interest.toFixed(2)).toBe('700.00');
+    expect(s.instalments[0]!.amount.toFixed(2)).toBe('1528.57');
+    expect(s.instalments[6]!.amount.toFixed(2)).toBe('1528.58');
     const sum = s.instalments.reduce((a, i) => a.plus(i.amount), D(0));
     expect(sum.toFixed(4)).toBe(s.total.toFixed(4));
+    expect(buildSchedule(D(10000), D(7), 24, '2026-01-31').interest.toFixed(2)).toBe('700.00'); // tenor does not change it
+    expect(() => buildSchedule(D(10000), D(101), 7, '2026-01-31')).toThrow();
     expect(s.instalments.map((i) => i.dueDate).slice(0, 3)).toEqual(['2026-01-31', '2026-02-28', '2026-03-31']);
   });
 });

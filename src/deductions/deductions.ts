@@ -1,9 +1,9 @@
 import type { AppContext } from '../context.js';
 import { withTransaction, isUniqueViolation } from '../db/pool.js';
 import { audit, actorUserId, type Actor } from '../audit.js';
-import { parseCsvObjects } from '../lib/csv.js';
+import { readTable } from '../lib/spreadsheet.js';
 import { parseNaira, toDb, D, type Money, ZERO } from '../lib/money.js';
-import { isMonthStart } from '../lib/dates.js';
+import { addMonths, isMonthStart } from '../lib/dates.js';
 import { lockMembers } from '../ledger/ledger.js';
 import { postIncoming } from '../ledger/incoming.js';
 import { dispatch } from '../notify/outbox.js';
@@ -17,16 +17,25 @@ export interface UploadSummary {
   flagged: { lineNo: number; staffNumber: string; amount: string; status: string }[];
 }
 
+/** Last day of the month that starts on `period` (YYYY-MM-01). */
+const monthEnd = (period: string) => {
+  const next = addMonths(period, 1);
+  const d = new Date(`${next}T00:00:00Z`);
+  d.setUTCDate(0);
+  return d.toISOString().slice(0, 10);
+};
+
 /**
- * Store a monthly salary-deduction schedule (CSV: staff_number, amount) and match each line to a member.
+ * Store a monthly salary-deduction schedule (.xlsx or CSV with staff_number and amount columns)
+ * and match each line to a member.
  * Unknown staff numbers, bad amounts and repeats are flagged and will never be posted.
  */
 export async function uploadDeductions(
-  ctx: AppContext, actor: Actor, cooperativeId: string, period: string, csv: string, fileName?: string,
+  ctx: AppContext, actor: Actor, cooperativeId: string, period: string, file: string | Buffer, fileName?: string,
 ): Promise<UploadSummary> {
   if (!isMonthStart(period)) throw new DeductionError('period must be the first day of a month (YYYY-MM-01)');
-  const { header, records } = parseCsvObjects(csv);
-  if (!header.includes('staff_number') || !header.includes('amount')) throw new DeductionError('CSV needs staff_number and amount columns');
+  const { header, records } = await readTable(file);
+  if (!header.includes('staff_number') || !header.includes('amount')) throw new DeductionError('the schedule needs staff_number and amount columns');
 
   return withTransaction(ctx.pool, async (c) => {
     let uploadId: string;
@@ -84,7 +93,11 @@ export async function uploadDeductions(
   });
 }
 
-/** Post every matched line of a schedule to the ledger in one transaction. Flagged lines are never posted. */
+/**
+ * Post every matched line of a schedule to the ledger in one transaction. Flagged lines are never posted.
+ * Each deduction first pays the member's loan instalments due by the end of that month (oldest first);
+ * the rest goes to savings.
+ */
 export async function postDeductions(ctx: AppContext, actor: Actor, uploadId: string): Promise<{ posted: number; total: Money }> {
   let receipts: string[] = [];
   const res = await withTransaction(ctx.pool, async (c) => {
@@ -113,7 +126,8 @@ export async function postDeductions(ctx: AppContext, actor: Actor, uploadId: st
         reference: `deduction:${line.id}`,
         deductionLineId: line.id,
         createdBy: actorUserId(actor),
-        applyToLoans: false,
+        applyToLoans: true,
+        loansDueBy: monthEnd(upload.period),
         savingsType: 'deduction',
         sendReceipt: true,
       });

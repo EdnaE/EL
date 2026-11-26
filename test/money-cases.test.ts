@@ -57,7 +57,7 @@ describe('money cases (must always pass)', () => {
     const coop = await seedCoop(ctx, { approvals: 1 });
     const m = await seedMember(ctx, coop);
     const approver = await seedExco(ctx, coop, ['loan_committee']);
-    const loanId = await applyForLoan(ctx, { type: 'user', id: m.userId }, { memberId: m.memberId, principal: D(12000), interestRatePct: D(0), tenorMonths: 12 });
+    const loanId = await applyForLoan(ctx, { type: 'user', id: m.userId }, { memberId: m.memberId, principal: D(12000), flatRatePct: D(0), tenorMonths: 12 });
     await decideLoan(ctx, approver.userId, loanId, 'approve');
     await recordDisbursement(ctx, { type: 'user', id: approver.userId }, loanId, { disbursedOn: '2026-09-01', bankReference: 'TRF1', firstDueDate: '2026-10-01' });
     const before = await getBalances(ctx.pool, m.memberId);
@@ -92,9 +92,9 @@ describe('money cases (must always pass)', () => {
     const coop = await seedCoop(ctx, { approvals: 1 });
     const m = await seedMember(ctx, coop);
     const approver = await seedExco(ctx, coop, ['president']);
-    const loanId = await applyForLoan(ctx, { type: 'user', id: m.userId }, { memberId: m.memberId, principal: D(12000), interestRatePct: D(10), tenorMonths: 12 });
+    const loanId = await applyForLoan(ctx, { type: 'user', id: m.userId }, { memberId: m.memberId, principal: D(12000), flatRatePct: D(10), tenorMonths: 12 });
     await decideLoan(ctx, approver.userId, loanId, 'approve');
-    // flat 10% p.a. over 12 months: interest ₦1,200, 12 × ₦1,100
+    // flat 10% of principal: interest ₦1,200, 12 × ₦1,100
     await recordDisbursement(ctx, { type: 'user', id: approver.userId }, loanId, { disbursedOn: '2026-10-01', bankReference: 'TRF2', firstDueDate: '2026-11-01' });
     expect((await getBalances(ctx.pool, m.memberId)).loanOutstanding.toFixed(2)).toBe('13200.00');
 

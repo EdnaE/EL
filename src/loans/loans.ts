@@ -12,12 +12,13 @@ export class LoanError extends Error {}
 export interface Instalment { seq: number; dueDate: string; amount: Money }
 
 /**
- * Flat-interest schedule: interest = principal × rate% × tenor/12, spread evenly over the tenor.
+ * Flat-interest schedule: interest = principal × flat rate% (for the whole loan, whatever the tenor),
+ * charged up front and spread evenly over the tenor. The rate is set on each application.
  * Rounded to the kobo; the last instalment absorbs the rounding so the total is exact.
- * (By-law specific schedules can replace this later.)
  */
-export function buildSchedule(principal: Money, annualRatePct: Money, tenorMonths: number, firstDueDate: string) {
-  const interest = toKobo(principal.times(annualRatePct).div(100).times(tenorMonths).div(12));
+export function buildSchedule(principal: Money, flatRatePct: Money, tenorMonths: number, firstDueDate: string) {
+  if (flatRatePct.lt(0) || flatRatePct.gt(100)) throw new LoanError('flat rate must be between 0 and 100%');
+  const interest = toKobo(principal.times(flatRatePct).div(100));
   const total = principal.plus(interest);
   const each = toKobo(total.div(tenorMonths));
   const instalments: Instalment[] = [];
@@ -32,18 +33,20 @@ export function buildSchedule(principal: Money, annualRatePct: Money, tenorMonth
 
 export async function applyForLoan(
   ctx: AppContext, actor: Actor,
-  input: { memberId: string; principal: Money; interestRatePct: Money; tenorMonths: number; purpose?: string; guarantorIds?: string[] },
+  input: { memberId: string; principal: Money; /** flat interest, % of principal for the whole loan */ flatRatePct: Money; tenorMonths: number; purpose?: string; guarantorIds?: string[] },
 ): Promise<string> {
   if (input.principal.lte(0)) throw new LoanError('principal must be > 0');
+  if (input.flatRatePct.lt(0) || input.flatRatePct.gt(100)) throw new LoanError('flat rate must be between 0 and 100%');
+  if (!Number.isInteger(input.tenorMonths) || input.tenorMonths < 1 || input.tenorMonths > 120) throw new LoanError('tenor must be 1–120 months');
   return withTransaction(ctx.pool, async (c) => {
     const m = await c.query<{ cooperative_id: string; status: string }>('SELECT cooperative_id, status FROM members WHERE id = $1', [input.memberId]);
     const member = m.rows[0];
     if (!member) throw new LoanError('member not found');
     if (member.status !== 'active') throw new LoanError('only active members can apply');
     const { rows } = await c.query<{ id: string }>(
-      `INSERT INTO loans (cooperative_id, member_id, principal, interest_rate, tenor_months, purpose)
+      `INSERT INTO loans (cooperative_id, member_id, principal, flat_rate_pct, tenor_months, purpose)
        VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
-      [member.cooperative_id, input.memberId, toDb(input.principal), toDb(input.interestRatePct), input.tenorMonths, input.purpose ?? null],
+      [member.cooperative_id, input.memberId, toDb(input.principal), toDb(input.flatRatePct), input.tenorMonths, input.purpose ?? null],
     );
     const loanId = rows[0]!.id;
     for (const g of input.guarantorIds ?? []) {
@@ -51,7 +54,7 @@ export async function applyForLoan(
       await c.query('INSERT INTO loan_guarantors (loan_id, member_id) VALUES ($1,$2)', [loanId, g]);
     }
     await audit(c, actor, 'loan.apply', { type: 'loan', id: loanId, cooperativeId: member.cooperative_id }, {
-      principal: toDb(input.principal), tenor_months: input.tenorMonths,
+      principal: toDb(input.principal), flat_rate_pct: toDb(input.flatRatePct), tenor_months: input.tenorMonths,
     });
     return loanId;
   });
@@ -106,8 +109,8 @@ export async function recordDisbursement(
   ctx: AppContext, actor: Actor, loanId: string, input: { disbursedOn: string; bankReference: string; firstDueDate: string },
 ) {
   return withTransaction(ctx.pool, async (c) => {
-    const l = await c.query<{ status: string; cooperative_id: string; member_id: string; principal: string; interest_rate: string; tenor_months: number }>(
-      'SELECT status, cooperative_id, member_id, principal, interest_rate, tenor_months FROM loans WHERE id = $1 FOR UPDATE',
+    const l = await c.query<{ status: string; cooperative_id: string; member_id: string; principal: string; flat_rate_pct: string; tenor_months: number }>(
+      'SELECT status, cooperative_id, member_id, principal, flat_rate_pct, tenor_months FROM loans WHERE id = $1 FOR UPDATE',
       [loanId],
     );
     const loan = l.rows[0];
@@ -115,7 +118,7 @@ export async function recordDisbursement(
     if (loan.status !== 'approved') throw new LoanError(`loan must be approved first (is ${loan.status})`);
     await lockMembers(c, [loan.member_id]);
     const principal = new D(loan.principal);
-    const sched = buildSchedule(principal, new D(loan.interest_rate), loan.tenor_months, input.firstDueDate);
+    const sched = buildSchedule(principal, new D(loan.flat_rate_pct), loan.tenor_months, input.firstDueDate);
     for (const i of sched.instalments) {
       await c.query('INSERT INTO loan_instalments (loan_id, seq, due_date, amount_due) VALUES ($1,$2,$3,$4)', [loanId, i.seq, i.dueDate, toDb(i.amount)]);
     }

@@ -5,7 +5,8 @@ import { handleWebhook } from '../payments/webhook.js';
 import * as auth from '../auth/auth.js';
 import { AuthError, type Role, type SessionUser } from '../auth/auth.js';
 import { getBalances } from '../ledger/ledger.js';
-import { importMembersCsv } from '../members/import.js';
+import { importMembers } from '../members/import.js';
+import { SpreadsheetError } from '../lib/spreadsheet.js';
 import { DeductionError, postDeductions, uploadDeductions } from '../deductions/deductions.js';
 import { normaliseNgPhone } from '../lib/phone.js';
 import { formatNaira, toDb } from '../lib/money.js';
@@ -13,6 +14,9 @@ import { formatNaira, toDb } from '../lib/money.js';
 declare module 'fastify' {
   interface FastifyRequest { user?: SessionUser }
 }
+
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const isFile = (b: unknown): b is string | Buffer => typeof b === 'string' || Buffer.isBuffer(b);
 
 const SECURITY_HEADERS: Record<string, string> = {
   'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
@@ -30,10 +34,11 @@ export function buildApp(ctx: AppContext, opts: { logger?: boolean } = {}): Fast
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) reply.header(k, v);
   });
   app.addContentTypeParser(['text/csv', 'text/plain'], { parseAs: 'string' }, (_req, body, done) => done(null, body));
+  app.addContentTypeParser([XLSX_MIME, 'application/octet-stream'], { parseAs: 'buffer' }, (_req, body, done) => done(null, body));
 
   app.setErrorHandler((err, req, reply) => {
     if (err instanceof AuthError) return reply.code(err.code === 'locked' ? 423 : 401).send({ error: err.code });
-    if (err instanceof DeductionError) return reply.code(400).send({ error: err.message });
+    if (err instanceof DeductionError || err instanceof SpreadsheetError) return reply.code(400).send({ error: err.message });
     if (err instanceof z.ZodError) return reply.code(400).send({ error: 'invalid request', issues: err.issues.map((i) => i.path.join('.') + ': ' + i.message) });
     const e = err as { statusCode?: number; message?: string };
     if (e.statusCode && e.statusCode < 500) return reply.code(e.statusCode).send({ error: e.message });
@@ -129,15 +134,15 @@ export function buildApp(ctx: AppContext, opts: { logger?: boolean } = {}): Fast
   app.post<{ Params: { coopId: string } }>('/coops/:coopId/members/import',
     { preHandler: requireUser(['secretary', 'treasurer', 'el_support']) }, async (req, reply) => {
       if (!sameCoop(req, req.params.coopId)) return reply.code(403).send({ error: 'not allowed' });
-      if (typeof req.body !== 'string') return reply.code(415).send({ error: 'send the register as text/csv' });
-      const result = await importMembersCsv(ctx, { type: 'user', id: req.user!.id }, req.params.coopId, req.body);
+      if (!isFile(req.body)) return reply.code(415).send({ error: 'send the register as .xlsx or text/csv' });
+      const result = await importMembers(ctx, { type: 'user', id: req.user!.id }, req.params.coopId, req.body);
       return reply.code(result.errors.length ? 422 : 200).send(result);
     });
 
   app.post<{ Params: { coopId: string }; Querystring: { period?: string; fileName?: string } }>('/coops/:coopId/deductions',
     { preHandler: requireUser(['treasurer']) }, async (req, reply) => {
       if (!sameCoop(req, req.params.coopId)) return reply.code(403).send({ error: 'not allowed' });
-      if (typeof req.body !== 'string') return reply.code(415).send({ error: 'send the schedule as text/csv' });
+      if (!isFile(req.body)) return reply.code(415).send({ error: 'send the schedule as .xlsx or text/csv' });
       const s = await uploadDeductions(ctx, { type: 'user', id: req.user!.id }, req.params.coopId, req.query.period ?? '', req.body, req.query.fileName);
       return { ...s, matchedTotal: toDb(s.matchedTotal) };
     });

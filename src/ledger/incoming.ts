@@ -12,8 +12,10 @@ export interface IncomingMoney {
   reference: string;            // base reference; split parts get :loan / :savings suffixes
   paymentEventId?: string | null;
   createdBy?: string | null;
-  /** When false, the whole amount goes to savings (e.g. salary deductions, which are itemised separately). */
+  /** When false, the whole amount goes to savings. */
   applyToLoans: boolean;
+  /** Instalments due on or before this date count as overdue. Defaults to entryDate. */
+  loansDueBy?: string;
   savingsType: 'contribution' | 'deduction';
   deductionLineId?: string | null;
   sendReceipt: boolean;
@@ -45,7 +47,7 @@ export async function postIncoming(c: Client, m: IncomingMoney): Promise<Allocat
           AND i.due_date <= $2 AND i.amount_paid < i.amount_due
         ORDER BY i.due_date, l.id, i.seq
         FOR UPDATE OF i, l`,
-      [m.member.id, m.entryDate],
+      [m.member.id, m.loansDueBy ?? m.entryDate],
     );
     const perLoan = new Map<string, Money>();
     for (const inst of due) {
