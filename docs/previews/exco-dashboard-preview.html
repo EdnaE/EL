@@ -1,0 +1,291 @@
+<title>EvesLedger Exco Dashboard</title>
+<meta name="description" content="Clickable preview of the EvesLedger exco dashboard with example data">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one column on phones, two-column (main + side) on wide screens. Single light theme, matching the member app. */
+:root {
+  --purple-950: #1f0636; --purple-900: #2c0a4d; --purple-800: #3a0d63; --purple-600: #5b2a8c; --purple-100: #ece4f5;
+  --gold: #e8b84a; --gold-soft: #f6dfa3; --gold-ink: #7a5508;
+  --bg: #f6f3fa; --card: #fdfcfe; --ink: #1d1229; --muted: #5e5470; --line: #e2d9ee;
+  --ok: #17703c; --ok-bg: #e5f4ea; --bad: #a1211b; --bad-bg: #fdecea; --warn-bg: #fff4d6;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+button, input { font: inherit; }
+.wrap { max-width: 1160px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.note { background: var(--gold-soft); color: var(--purple-950); }
+.note .wrap { padding-block: 10px; font-size: .95rem; }
+.bar { background: var(--purple-900); color: #fdfcfe; }
+.bar .wrap { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding-block: 14px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.mark { width: 22px; height: 22px; border-radius: 6px; background: var(--gold); box-shadow: inset 0 0 0 5px var(--purple-900), inset 0 0 0 7px var(--gold); }
+.who { color: var(--gold-soft); font-size: .95rem; }
+main.wrap { padding-block: 20px 48px; display: grid; gap: 20px; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 0; text-wrap: balance; }
+h2 { font-size: 1.1rem; margin: 0 0 12px; }
+.top { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+.top p { margin: 4px 0 0; color: var(--muted); }
+.btn { min-height: 48px; padding: 10px 18px; border: 0; border-radius: 12px; cursor: pointer; background: var(--purple-800); color: #fdfcfe; font-weight: 700; }
+.btn:hover { background: var(--purple-950); }
+.btn.gold { background: var(--gold); color: var(--purple-950); }
+.btn.gold:hover { background: #d7a432; }
+.btn.ghost { background: var(--card); color: var(--purple-800); border: 2px solid var(--line); }
+.btn:focus-visible, .tab:focus-visible, input:focus-visible { outline: 3px solid var(--purple-600); outline-offset: 2px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.tile .k { margin: 0; color: var(--muted); font-size: .9rem; }
+.tile .v { margin: 4px 0 0; font-size: clamp(1.4rem, 1.9vw, 1.75rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; overflow-wrap: anywhere; }
+.tile .s { margin: 4px 0 0; font-size: .9rem; color: var(--muted); }
+.tile.hero { background: linear-gradient(160deg, var(--purple-800), var(--purple-950)); border-color: transparent; color: #fdfcfe; }
+.tile.hero .k, .tile.hero .s { color: var(--gold-soft); }
+.tile.hero .v { color: var(--gold); }
+.cols { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 960px) { .cols { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; min-width: 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab { border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 6px 14px; min-height: 40px; cursor: pointer; font-weight: 600; }
+.tab[aria-pressed="true"] { background: var(--purple-800); border-color: var(--purple-800); color: #fdfcfe; }
+#search { min-height: 44px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 10px; width: 100%; max-width: 260px; background: #fdfcfe; color: var(--ink); }
+.list { display: grid; }
+.row { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)) 128px; gap: 8px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.row.head { border-top: 0; color: var(--muted); font-size: .85rem; font-weight: 600; padding-top: 0; }
+.row .name b { display: block; }
+.row .name span { color: var(--muted); font-size: .85rem; }
+.num { text-align: right; white-space: nowrap; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .85rem; font-weight: 700; white-space: nowrap; justify-self: end; }
+.pill.paid { background: var(--ok-bg); color: var(--ok); }
+.pill.owing { background: var(--warn-bg); color: var(--gold-ink); }
+.pill.arrears { background: var(--bad-bg); color: var(--bad); }
+@media (max-width: 640px) {
+  .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .row.head { display: none; }
+  .row .num { text-align: left; font-size: .9rem; color: var(--muted); }
+  .row .num::before { content: attr(data-label) " "; }
+  .row .pill { grid-row: 1; grid-column: 2; }
+}
+.empty { color: var(--muted); padding: 12px 0; }
+.side { display: grid; gap: 20px; align-content: start; }
+.alerts, .audit { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.alerts li { background: var(--bad-bg); color: var(--bad); border-radius: 12px; padding: 10px 12px; font-size: .95rem; }
+.alerts li.info { background: var(--purple-100); color: var(--purple-900); }
+.audit li { font-size: .9rem; border-top: 1px solid var(--line); padding-top: 8px; }
+.audit li:first-child { border-top: 0; padding-top: 0; }
+.audit time { display: block; color: var(--muted); font-size: .8rem; }
+.upload { border: 2px dashed var(--purple-600); }
+.upload[hidden] { display: none; }
+.lines { display: grid; gap: 6px; margin: 12px 0; }
+.line { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 10px; background: var(--ok-bg); font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+.line.flag { background: var(--bad-bg); color: var(--bad); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.msg { border-radius: 12px; padding: 12px 14px; font-weight: 600; margin: 0; }
+.msg.ok { background: var(--ok-bg); color: var(--ok); }
+.msg.info { background: var(--purple-100); color: var(--purple-900); }
+.msg[hidden] { display: none; }
+.help { color: var(--muted); font-size: .95rem; margin: 0; }
+@media (prefers-reduced-motion: no-preference) { .btn, .tab { transition: background .15s; } }
+</style>
+
+<div class="note"><div class="wrap"><strong>Preview with example data.</strong> The exco dashboard is the next part to build. This shows how it will work; nothing here touches real money.</div></div>
+<header class="bar"><div class="wrap">
+  <span class="brand"><span class="mark" aria-hidden="true"></span>EvesLedger · Exco</span>
+  <span class="who">NAMA Staff Cooperative (demo) · Signed in as Treasurer</span>
+</div></header>
+
+<main class="wrap">
+  <div class="top">
+    <div>
+      <h1>December 2026 contributions</h1>
+      <p>Expected ₦15,000 per member each month, by transfer or salary deduction.</p>
+    </div>
+    <button id="open-upload" class="btn gold" type="button">Upload December deduction schedule</button>
+  </div>
+
+  <section id="upload" class="panel upload" hidden aria-label="Deduction upload">
+    <h2>december-deductions.xlsx · 6 lines read</h2>
+    <p class="help">Each line is matched to a member by staff number. Lines that don’t match are flagged and never posted.</p>
+    <div id="lines" class="lines"></div>
+    <div class="actions">
+      <button id="post" class="btn" type="button">Post 4 matched deductions</button>
+      <button id="cancel" class="btn ghost" type="button">Cancel</button>
+    </div>
+  </section>
+  <p id="posted" class="msg ok" role="status" hidden></p>
+
+  <section class="tiles" aria-label="This month at a glance">
+    <div class="tile hero"><p class="k">Received this month</p><p class="v" id="t-received"></p><p class="s" id="t-received-s"></p></div>
+    <div class="tile"><p class="k">Paid</p><p class="v" id="t-paid"></p><p class="s">members</p></div>
+    <div class="tile"><p class="k">Still owing</p><p class="v" id="t-owing"></p><p class="s">members, this month only</p></div>
+    <div class="tile"><p class="k">In arrears</p><p class="v" id="t-arrears"></p><p class="s">members, 2+ months behind</p></div>
+    <div class="tile"><p class="k">Loans outstanding</p><p class="v" id="t-loans"></p><p class="s" id="t-loans-s"></p></div>
+  </section>
+
+  <div class="cols">
+    <section class="panel" aria-label="Members">
+      <div class="tools">
+        <div class="tabs" role="group" aria-label="Show">
+          <button class="tab" type="button" data-f="all" aria-pressed="true">All</button>
+          <button class="tab" type="button" data-f="paid" aria-pressed="false">Paid</button>
+          <button class="tab" type="button" data-f="owing" aria-pressed="false">Owing</button>
+          <button class="tab" type="button" data-f="arrears" aria-pressed="false">Arrears</button>
+        </div>
+        <label for="search" class="help" style="position:absolute;left:-9999px">Search members</label>
+        <input id="search" type="search" placeholder="Search name or staff no.">
+      </div>
+      <div id="list" class="list"></div>
+      <div class="actions" style="margin-top:14px">
+        <button id="remind" class="btn ghost" type="button">Send SMS reminder to members who owe</button>
+      </div>
+      <p id="reminded" class="msg info" role="status" hidden style="margin-top:12px"></p>
+    </section>
+
+    <div class="side">
+      <section class="panel" aria-label="Needs attention">
+        <h2>Needs attention</h2>
+        <ul class="alerts" id="alerts">
+          <li>₦8,000.00 paid into account 9930019999, which belongs to no member. Kept, not posted.</li>
+          <li>Musa Bello’s login was locked for 15 minutes after 6 wrong codes.</li>
+          <li class="info" id="ada-alert">Loan for Ada Obi: ₦10,500.00 instalment was due 25 Nov and is unpaid.</li>
+        </ul>
+      </section>
+      <section class="panel" aria-label="Recent actions">
+        <h2>Recent actions (audit log)</h2>
+        <ul class="audit" id="audit">
+          <li><time>15 Dec, 09:12</time>Paystack: ₦15,000.00 posted for Ngozi Eze</li>
+          <li><time>14 Dec, 16:40</time>Treasurer approved loan for Chidi Okafor</li>
+          <li><time>12 Dec, 11:05</time>Secretary imported 3 new members</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+'use strict';
+(() => {
+  // Amounts in whole kobo. The real dashboard reads these from the ledger.
+  const members = [
+    { n: 'Ada Obi', s: 'NAMA-0001', paid: 0, savings: 4450000, loan: 5250000, overdue: 1050000, behind: 1 },
+    { n: 'Musa Bello', s: 'NAMA-0002', paid: 1500000, savings: 5000000, loan: 0, behind: 0 },
+    { n: 'Ngozi Eze', s: 'NAMA-0003', paid: 1500000, savings: 3900000, loan: 0, behind: 0 },
+    { n: 'Chidi Okafor', s: 'NAMA-0004', paid: 0, savings: 2100000, loan: 12000000, behind: 3 },
+    { n: 'Funke Adeyemi', s: 'NAMA-0005', paid: 2000000, savings: 8800000, loan: 0, behind: 0 },
+    { n: 'Ibrahim Sani', s: 'NAMA-0006', paid: 0, savings: 1500000, loan: 0, behind: 2 },
+    { n: 'Blessing Udo', s: 'NAMA-0007', paid: 1500000, savings: 6200000, loan: 3000000, behind: 0 },
+    { n: 'Emeka Nwosu', s: 'NAMA-0008', paid: 0, savings: 2700000, loan: 0, behind: 1 },
+    { n: 'Halima Yusuf', s: 'NAMA-0009', paid: 1500000, savings: 4300000, loan: 0, behind: 0 },
+    { n: 'Tunde Bakare', s: 'NAMA-0010', paid: 0, savings: 900000, loan: 0, behind: 1 },
+    { n: 'Grace Okon', s: 'NAMA-0011', paid: 1500000, savings: 5600000, loan: 0, behind: 0 },
+    { n: 'Yakubu Garba', s: 'NAMA-0012', paid: 1500000, savings: 3300000, loan: 0, behind: 0 },
+  ];
+  const upload = [
+    { s: 'NAMA-0001', k: 2000000 }, { s: 'NAMA-0008', k: 1500000 }, { s: 'NAMA-0010', k: 1500000 },
+    { s: 'NAMA-0006', k: 1500000 }, { s: 'NAMA-0099', k: 1500000, flag: 'Unknown staff number' },
+    { s: 'NAMA-0004', k: null, text: 'fifteen k', flag: 'Amount not readable' },
+  ];
+  const $ = (id) => document.getElementById(id);
+  const naira = (k) => '₦' + String(Math.floor(k / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + String(k % 100).padStart(2, '0');
+  const status = (m) => (m.paid > 0 ? 'paid' : m.behind >= 2 ? 'arrears' : 'owing');
+  const LABEL = { paid: 'Paid', owing: 'Owing', arrears: 'Arrears' };
+  let filter = 'all';
+  let posted = false;
+
+  function el(tag, cls, text, attrs) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+    return e;
+  }
+
+  function renderTiles() {
+    const received = members.reduce((a, m) => a + m.paid, 0);
+    const counts = { paid: 0, owing: 0, arrears: 0 };
+    members.forEach((m) => counts[status(m)]++);
+    const loans = members.filter((m) => m.loan > 0);
+    $('t-received').textContent = naira(received);
+    $('t-received-s').textContent = `of ${naira(members.length * 1500000)} expected`;
+    $('t-paid').textContent = `${counts.paid} of ${members.length}`;
+    $('t-owing').textContent = String(counts.owing);
+    $('t-arrears').textContent = String(counts.arrears);
+    $('t-loans').textContent = naira(loans.reduce((a, m) => a + m.loan, 0));
+    $('t-loans-s').textContent = `${loans.length} members with loans`;
+  }
+
+  function renderList() {
+    const q = $('search').value.trim().toLowerCase();
+    const rows = members.filter((m) => (filter === 'all' || status(m) === filter) && (!q || m.n.toLowerCase().includes(q) || m.s.toLowerCase().includes(q)));
+    const list = $('list');
+    const head = el('div', 'row head');
+    ['Member', 'Paid this month', 'Savings', 'Loan', ''].forEach((t, i) => head.append(el('span', i > 0 && i < 4 ? 'num' : '', t)));
+    list.replaceChildren(head);
+    if (!rows.length) { list.append(el('p', 'empty', 'No members match.')); return; }
+    for (const m of rows) {
+      const r = el('div', 'row');
+      const name = el('span', 'name'); name.append(el('b', '', m.n), el('span', '', m.s));
+      const st = status(m);
+      r.append(
+        name,
+        el('span', 'num', m.paid ? naira(m.paid) : '—', { 'data-label': 'Paid:' }),
+        el('span', 'num', naira(m.savings), { 'data-label': 'Savings:' }),
+        el('span', 'num', m.loan ? naira(m.loan) : '—', { 'data-label': 'Loan:' }),
+        el('span', `pill ${st}`, st === 'arrears' ? `Arrears · ${m.behind} mo` : LABEL[st]),
+      );
+      list.append(r);
+    }
+  }
+
+  function renderUpload() {
+    const box = $('lines');
+    box.replaceChildren(...upload.map((u) => {
+      const m = members.find((x) => x.s === u.s);
+      const line = el('div', u.flag ? 'line flag' : 'line');
+      line.append(el('span', '', `${u.s}${m ? ' · ' + m.n : ''}`), el('span', '', u.flag ? `${u.flag}: not posted` : naira(u.k)));
+      return line;
+    }));
+  }
+
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
+    filter = t.dataset.f;
+    document.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
+    renderList();
+  }));
+  $('search').addEventListener('input', renderList);
+
+  $('open-upload').addEventListener('click', () => {
+    if (posted) { $('posted').textContent = 'December’s schedule is already posted. A schedule can only be posted once.'; $('posted').hidden = false; return; }
+    renderUpload(); $('upload').hidden = false; $('upload').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('cancel').addEventListener('click', () => { $('upload').hidden = true; });
+  $('post').addEventListener('click', () => {
+    let total = 0; let n = 0; let loanNote = '';
+    for (const u of upload) {
+      if (u.flag) continue;
+      const m = members.find((x) => x.s === u.s);
+      // same rule as the ledger: an overdue loan instalment is paid first, the rest goes to savings
+      const toLoan = Math.min(m.overdue || 0, u.k);
+      m.overdue = (m.overdue || 0) - toLoan; m.loan -= toLoan;
+      m.paid += u.k; m.savings += u.k - toLoan; m.behind = 0; total += u.k; n++;
+      if (toLoan) loanNote = `${m.n}: ${naira(toLoan)} went to the overdue loan instalment first, ${naira(u.k - toLoan)} to savings.`;
+    }
+    posted = true;
+    $('upload').hidden = true;
+    $('posted').textContent = `Posted ${naira(total)} for ${n} members. 2 lines were flagged and nothing was posted for them. ${loanNote} Each member got an SMS receipt.`;
+    const ada = $('ada-alert'); if (ada && !(members[0].overdue > 0)) ada.remove();
+    $('posted').hidden = false;
+    const li = el('li'); li.append(el('time', '', '15 Dec, now'), document.createTextNode(`Treasurer posted December deductions: ${naira(total)} for ${n} members`));
+    $('audit').prepend(li);
+    renderTiles(); renderList();
+  });
+  $('remind').addEventListener('click', () => {
+    const owing = members.filter((m) => m.paid === 0);
+    $('reminded').textContent = owing.length
+      ? `Preview: SMS reminders would go to ${owing.length} members: ${owing.map((m) => m.n).join(', ')}.`
+      : 'Everyone has paid this month. No reminders needed.';
+    $('reminded').hidden = false;
+  });
+
+  renderTiles(); renderList();
+})();
+</script>
