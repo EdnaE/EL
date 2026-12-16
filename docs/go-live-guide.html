@@ -1,0 +1,610 @@
+<title>EvesLedger go-live guide</title>
+<meta name="claude:search" content="A step-by-step guide to taking the EvesLedger cooperative contributions and loans system live. Forty numbered steps in ten phases, each marked done, partly done, next or to do, with how finished steps were built and how to do the rest. Filter by your role to see where you come in. Purple and gold project handbook, like a launch checklist or runbook.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f4fb,#140823);--card:light-dark(#fdfcfe,#1f0f33);--ink:light-dark(#1d1229,#eee6f8);--body:light-dark(#4a3d5c,#cbbde0);
+--deep:#2c0a4d;--deeper:#1f0636;--violet:light-dark(#5b2a8c,#b48ae6);--tint:light-dark(#ece4f5,#2c1748);--line:light-dark(#e2d9ee,#3a2357);
+--gold:#e8b84a;--goldsoft:#f6dfa3;--goldink:light-dark(#7a5508,#e8b84a);
+--ok:light-dark(#17703c,#7fd6a0);--okbg:light-dark(#e5f4ea,#173826);--warn:light-dark(#7a5508,#f0c86a);--warnbg:light-dark(#fff4d6,#3a2e12);--next:light-dark(#5b2a8c,#d3b6f5);--nextbg:light-dark(#ece4f5,#33204f);--todo:light-dark(#5e5470,#b9aecb);--todobg:light-dark(#efecf3,#2a2138)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+code,.mono{font-family:'JetBrains Mono','Courier New',monospace;font-size:.9em;overflow-wrap:anywhere}
+code{background:var(--tint);color:var(--violet);padding:1px 6px;border-radius:6px}
+pre{overflow-x:auto;background:var(--deeper);color:#eee6f8;border-radius:12px;padding:12px 14px;margin:8px 0;font:14px/1.5 'JetBrains Mono','Courier New',monospace}
+a{color:var(--violet)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+/* hero */
+.hero{background:var(--deep);color:#eee6f8;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem)}
+.hero .kick{color:var(--gold);font-weight:700;margin:0 0 10px}
+.hero h1{font-size:clamp(34px,5.2vw,52px);color:#fdfcfe}
+.hero .lead{font-size:18px;max-width:68ch;color:#e3d6f3;margin:16px 0 0}
+.hero .verdict{margin-top:22px;background:var(--deeper);border-radius:16px;padding:18px 20px;max-width:900px}
+.hero .verdict p{margin:0;color:#e3d6f3}.hero .verdict b{color:var(--gold)}
+.prog{margin-top:26px;display:grid;gap:10px;max-width:900px}
+.bar{display:flex;height:26px;border-radius:999px;overflow:hidden;background:#3a1863}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:#e3d6f3}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.big{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:baseline}
+.big b{font:700 clamp(40px,6vw,56px)/1 'Space Grotesk',Arial,sans-serif;color:var(--gold)}
+.big span{color:#e3d6f3}
+/* rule */
+.rule{background:var(--gold);color:var(--deeper)}
+.rule .wrap{display:grid;gap:6px}
+.rule h2{font-size:22px}.rule p{margin:0;max-width:80ch}
+/* who */
+h2.sec{font-size:clamp(26px,3.4vw,34px);color:var(--violet)}
+.sub{color:var(--body);margin:8px 0 18px;max-width:72ch}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.role{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 18px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:grid;gap:6px;min-height:44px}
+.role h3{font-size:19px;color:var(--ink)}
+.role p{margin:0;color:var(--body);font-size:15px}
+.role .go{color:var(--violet);font-weight:700;font-size:15px}
+.role[aria-pressed=true]{border-color:var(--violet);background:var(--tint)}
+.role:focus-visible,.chipb:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* filter bar */
+.filters{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.filters .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:10px}
+.filters .lbl{font-size:14px;color:var(--body);margin-right:2px}
+.chipb{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;font:600 14px Inter,Arial,sans-serif;cursor:pointer}
+.chipb[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fdfcfe}
+.count{font-size:14px;color:var(--body);margin-left:auto}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.scroll a{flex:none;font-size:14px;font-weight:600;text-decoration:none;background:var(--tint);color:var(--violet);padding:6px 12px;border-radius:999px}
+/* phases & steps */
+.phase{margin-top:44px}
+.phase h2{font-size:clamp(24px,3vw,30px);color:var(--ink);display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
+.phase h2 small{font:600 15px Inter,Arial,sans-serif;color:var(--body)}
+.phase>p{color:var(--body);margin:6px 0 16px;max-width:75ch}
+.steps{display:grid;gap:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:10px}
+.step.hl{border:2px solid var(--violet)}
+.step.dim{opacity:.38}
+.shead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.num{font:700 15px 'Space Grotesk',Arial,sans-serif;background:var(--deep);color:var(--gold);border-radius:999px;min-width:36px;height:36px;display:inline-grid;place-items:center;padding:0 8px}
+.step h3{font-size:20px;flex:1 1 280px}
+.pill{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.p-done{background:var(--okbg);color:var(--ok)}.p-part{background:var(--warnbg);color:var(--warn)}.p-next{background:var(--nextbg);color:var(--next)}.p-todo{background:var(--todobg);color:var(--todo)}
+.who{font-size:14px;color:var(--body)}
+.step p{margin:0;color:var(--body);max-width:80ch}
+.step .k{font-weight:700;color:var(--ink)}
+.step ul,.step ol{margin:0;padding-left:22px;color:var(--body);display:grid;gap:4px;max-width:85ch}
+.how{background:var(--tint);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.how.todo{background:transparent;border:2px dashed var(--line)}
+.done-when{font-size:15px}
+.where{font-size:14px;color:var(--body)}
+.foot{color:var(--body);font-size:14px}
+.empty{color:var(--body);font-style:italic}
+@media (prefers-reduced-motion:no-preference){.step{transition:opacity .2s}}
+</style>
+
+<header class="band hero"><div class="wrap">
+<p class="kick">EvesLedger · NAMA Staff Cooperative · updated 16 December 2026</p>
+<h1>EvesLedger go-live guide</h1>
+<p class="lead">Every step needed to take EvesLedger from code to a live pilot with NAMA’s ~400 members, in order. Finished steps say exactly how they were done; open steps say how to do them and who does them. You need no earlier knowledge of the project.</p>
+<div class="verdict"><p><b>Where we are:</b> the money core, the member app and all the tests are built and passing. Nothing is live yet. The next job is the exco dashboard (step 21), while NAMA opens its Paystack and SMS accounts (steps 26–27). Then a test-mode server, hardening, and the pilot.</p></div>
+<div class="prog" aria-label="Progress: 16 done, 4 partly done, 1 next, 19 to do, out of 40 steps">
+<div class="big"><b>16 of 40</b><span>steps done · 4 partly done · 1 next · 19 to do</span></div>
+<div class="bar"><span style="width:40%;background:#7fd6a0"></span><span style="width:10%;background:#e8b84a"></span><span style="width:2.5%;background:#b48ae6"></span><span style="width:47.5%;background:#4b2a75"></span></div>
+<div class="legend"><span><i style="background:#7fd6a0"></i>Done</span><span><i style="background:#e8b84a"></i>Partly done</span><span><i style="background:#b48ae6"></i>Next</span><span><i style="background:#4b2a75;outline:1px solid #8e6bb8"></i>To do</span></div>
+</div>
+</div></header>
+
+<section class="band rule"><div class="wrap">
+<h2>The one rule behind every step</h2>
+<p>EvesLedger records money; it never holds it. Each member pays into their own account number at Paystack (or Monnify). The gateway sends 100% straight to NAMA’s own bank account and tells EvesLedger, which writes it in the ledger. Loan payouts are made by NAMA’s signatories from the bank and only recorded in EvesLedger.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2 class="sec">Where you come in</h2>
+<p class="sub">Pick your role to highlight your steps below. Pick it again to show everything.</p>
+<div class="roles">
+<button class="role" type="button" id="r-dev" data-role="dev" aria-pressed="false"><h3>New developer</h3><p>Read <code>CLAUDE.md</code>, then <code>README.md</code>. Run it on your computer (step 19). Your first build task is step 21.</p><span class="go">Start at 19, then 21–25 and 30–33</span></button>
+<button class="role" type="button" id="r-nama" data-role="nama" aria-pressed="false"><h3>NAMA excos</h3><p>Open the payment and SMS accounts, give the loan by-laws, then test it and run the pilot.</p><span class="go">Steps 22, 26–27, 35, 37–40</span></button>
+<button class="role" type="button" id="r-owner" data-role="owner" aria-pressed="false"><h3>Project owner</h3><p>Approve costs, choose hosting and email, find a reviewer, and give the go-ahead to launch.</p><span class="go">Steps 26–29, 34, 36, 39–40</span></button>
+<button class="role" type="button" id="r-review" data-role="review" aria-pressed="false"><h3>Code reviewer</h3><p>Check the money and security code by hand before anything goes live.</p><span class="go">Steps 5, 7, 9, 12, 34</span></button>
+</div>
+</div></section>
+
+<nav class="filters" aria-label="Filter steps"><div class="wrap">
+<span class="lbl">Show</span>
+<button class="chipb" type="button" id="f-all" data-f="all" aria-pressed="true">All</button>
+<button class="chipb" type="button" id="f-done" data-f="done" aria-pressed="false">Done</button>
+<button class="chipb" type="button" id="f-open" data-f="open" aria-pressed="false">Still to do</button>
+<span class="count" id="count" aria-live="polite">40 steps</span>
+<div class="scroll" style="flex-basis:100%">
+<a href="#p1">1 Plan</a><a href="#p2">2 Money core</a><a href="#p3">3 Deductions &amp; app</a><a href="#p4">4 Loans &amp; billing</a><a href="#p5">5 Quality</a><a href="#p6">6 Build the rest</a><a href="#p7">7 Accounts</a><a href="#p8">8 Test mode</a><a href="#p9">9 Hardening</a><a href="#p10">10 Launch</a>
+</div>
+</div></nav>
+
+<main class="band" style="padding-top:8px"><div class="wrap" id="steps">
+
+<!-- ===================================================== PHASE 1 -->
+<section class="phase" id="p1">
+<h2>Phase 1 · Plan <small>done</small></h2>
+<p>Decide what is being built and the rules it must follow, before any code.</p>
+<div class="steps">
+
+<article class="step" data-s="done" data-r="owner dev">
+<div class="shead"><span class="num">1</span><h3>Write the project rules</h3><span class="pill p-done">Done</span></div>
+<p class="who">Who: project owner</p>
+<p>A single file every developer reads first. It fixes the purpose, the tools, the money rules and the order of work, so nobody has to guess.</p>
+<div class="how"><p class="k">How it was done</p>
+<ul>
+<li>The owner wrote <code>CLAUDE.md</code> in the root of the code. It holds: the one rule (record money, never hold it); the default tools; 10 money-safety rules (exact decimals, one transaction per posting, exactly-once payments, signature checks, ledger never edited, balance = sum of entries, row locks, daily reconciliation, audit log, safe queries and CSP); the data model; sign-in rules; billing (₦150 per active member, options A/B/C, ₦0 per transfer); a six-sprint build plan; 7 money tests that must always pass; and the Definition of Done.</li>
+<li>Decisions made later were added to the code and the README: the loan rate is a flat percentage set on each application, and salary deductions pay overdue loan instalments first.</li>
+</ul></div>
+<p class="where">Where: <code>CLAUDE.md</code>, <code>README.md</code> (sections “Decided” and “Assumptions to confirm”)</p>
+</article>
+
+<article class="step" data-s="done" data-r="owner dev">
+<div class="shead"><span class="num">2</span><h3>Set up the code repository</h3><span class="pill p-done">Done</span></div>
+<p class="who">Who: project owner</p>
+<p>A home for the code on GitHub, so every change is saved, dated and reviewable.</p>
+<div class="how"><p class="k">How it was done</p>
+<ul>
+<li>Repository <code>EdnaE/EL</code> on GitHub. All work so far is on the branch <code>claude/clever-pasteur-wt6c2p</code> (it will be merged into the main branch after review).</li>
+<li>The first pushes failed with “403” because Claude had no access to the repository. This was fixed by connecting GitHub and installing the Claude GitHub App on the repository, after which all commits were pushed.</li>
+<li>Each piece of work is one commit with a clear message, so the history reads as a list of steps.</li>
+</ul></div>
+<p class="where">Where: <a href="https://github.com/EdnaE/EL/tree/claude/clever-pasteur-wt6c2p">github.com/EdnaE/EL</a></p>
+</article>
+
+<article class="step" data-s="done" data-r="dev">
+<div class="shead"><span class="num">3</span><h3>Choose the tools</h3><span class="pill p-done">Done</span></div>
+<p class="who">Who: developer, with the owner’s approval for each new library</p>
+<p>Simple, free, well-known tools that one developer can maintain on a small budget.</p>
+<div class="how"><p class="k">How it was done</p>
+<ul>
+<li>Server: Node.js 22 with TypeScript and the Fastify web framework. Database: PostgreSQL 16. Exact money maths: decimal.js. Input checks: zod. Tests: Vitest.</li>
+<li>Reading Excel files needed one more library, exceljs. The owner approved it on 26 Nov. It brought an old “uuid” package with a known warning, so a fixed version was pinned with <code>overrides</code> in <code>package.json</code>; <code>npm audit</code> now reports 0 problems.</li>
+<li>The member app uses no framework at all (plain HTML, CSS and JavaScript) to stay small for cheap phones.</li>
+</ul></div>
+<p class="where">Where: <code>package.json</code>, <code>tsconfig.json</code></p>
+</article>
+</div></section>
+
+<!-- ===================================================== PHASE 2 -->
+<section class="phase" id="p2">
+<h2>Phase 2 · Money core <small>sprints 1–2 · done except the live gateway test</small></h2>
+<p>The parts that touch money: the database, the ledger, payments coming in, sign-in and the member register.</p>
+<div class="steps">
+
+<article class="step" data-s="done" data-r="dev">
+<div class="shead"><span class="num">4</span><h3>Design the database</h3><span class="pill p-done">Done</span></div>
+<p class="who">Who: developer</p>
+<p>Where every member, payment, loan and record is stored, with rules the database itself enforces.</p>
+<div class="how"><p class="k">How it was done</p>
+<ul>
+<li><code>migrations/001_init.sql</code> creates 23 tables: people (cooperatives, members, users, user_roles), sign-in (verification_codes, user_devices, sessions), money in (virtual_accounts, payment_events, webhook_rejections), the ledger (ledger_entries), deductions (deduction_uploads, deduction_lines), loans (loans, loan_guarantors, loan_instalments, approvals), billing and checks (invoices, reconciliation_runs, alerts) and records (notifications, audit_log, error_log).</li>
+<li>All money columns are <code>NUMERIC(19,4)</code>. A database trigger refuses any UPDATE, DELETE or TRUNCATE on <code>ledger_entries</code> and <code>audit_log</code>.</li>
+<li>Unique rules: each gateway reference once; each ledger reference once; phone and staff number once per cooperative; one active account number per member; one deduction schedule per cooperative per month; one invoice per month.</li>
+<li><code>002_flat_loan_rate.sql</code> renamed the loan rate to <code>flat_rate_pct</code> (0–100%). <code>003_coop_slug.sql</code> added the short name used in the app’s web address.</li>
+<li>The runner <code>src/db/migrate.ts</code> applies files in name order, each in its own transaction, records them in <code>schema_migrations</code>, and takes a lock so two servers can’t migrate at once. Command: <code>npm run migrate</code>.</li>
+</ul></div>
+</article>
+
+<article class="step" data-s="done" data-r="dev review">
+<div class="shead"><span class="num">5</span><h3>Build the ledger engine</h3><span class="pill p-done">Done</span></div>
+<p class="who">Who: developer</p>
+<p>The book of record. Every naira in or out of a member’s savings or loan is one entry that can never be changed.</p>
+<div class="how"><p class="k">How it was done</p>
+<ul>
+<li><code>src/ledger/ledger.ts</code>: <code>lockMembers</code> sorts member ids and locks their rows with <code>SELECT … FOR UPDATE</code>, so two payments for one member at the same moment wait for each other and can never deadlock.</li>
+<li><code>insertEntry</code> refuses amounts of 0 or less, or with more than 4 decimal places. Each entry has an account (savings or loan), a direction (credit or debit), a type and a unique reference.</li>
+<li><code>reverseEntry</code> fixes a mistake by writing an opposite entry that points to the original, once only. A reversal can’t itself be reversed.</li>
+<li><code>getBalances</code> adds up a member’s entries: savings = credits − debits; loan owed = debits − credits. No stored balance is trusted.</li>
+<li>All money in code goes through <code>src/lib/money.ts</code> (decimal.js): parsing naira or kobo, rounding to the kobo, and formatting as ₦1,234.56.</li>
+</ul></div>
+</article>
+
+<article class="step" data-s="part" data-r="dev">
+<div class="shead"><span class="num">6</span><h3>Connect the payment gateways</h3><span class="pill p-part">Partly done</span></div>
+<p class="who">Who: developer</p>
+<p>Code that talks to Paystack and Monnify, both behind one shared shape so either can be swapped.</p>
+<div class="how"><p class="k">How it was done</p>
+<ul>
+<li><code>src/gateways/types.ts</code> defines <code>PaymentGateway</code> with three jobs: check a payment alert’s signature, turn the alert into one standard payment, and create a member’s account number.</li>
+<li>Paystack (<code>paystack.ts</code>): the alert’s <code>x-paystack-signature</code> header must equal HMAC-SHA512 of the exact raw body using the secret key, compared in constant time. Only <code>charge.success</code> transfers into dedicated accounts in NGN are accepted; kobo is converted to naira. Account numbers are created with <code>POST /customer</code>, then <code>POST /dedicated_account</code> carrying NAMA’s <code>split_code</code>.</li>
+<li>Monnify (<code>monnify.ts</code>): <code>monnify-signature</code> is HMAC-SHA512 with the client secret. Only paid reserved-account transactions are accepted. Accounts are reserved with an income split of 100% to NAMA’s sub-account.</li>
+</ul></div>
+<div class="how todo"><p class="k">Still to do</p><p>Run it against Paystack’s real test mode (step 31). So far it has only been tested with sample alerts built to Paystack’s and Monnify’s documented formats.</p></div>
+</article>
+
+<article class="step" data-s="done" data-r="dev review">
+<div class="shead"><span class="num">7</span><h3>Receive payments exactly once</h3><span class="pill p-done">Done</span></div>
+<p class="who">Who: developer · checked by the reviewer in step 34</p>
+<p>When the gateway says “₦10,000 arrived for account 993 001 2345”, write it once to the right member, even if the alert arrives twice.</p>
+<div class="how"><p class="k">How it was done</p>
+<ol>
+<li>Route <code>POST /webhooks/:gateway</code> keeps the exact bytes received (signatures are checked on bytes, not on re-parsed JSON).</li>
+<li>Bad or missing signature → a row in <code>webhook_rejections</code> (gateway, reason, IP, fingerprint of the body) and HTTP 401. Nothing else happens.</li>
+<li>One transaction starts. The event is inserted into <code>payment_events</code> with <code>ON CONFLICT DO NOTHING</code>; if the reference already exists, the alert is a duplicate and stops here (HTTP 200, no credit).</li>
+<li>The account number is looked up. If it belongs to no member, the event is kept with the error “unknown_account”, an alert is raised for the excos, and nothing is posted.</li>
+<li>Otherwise the member is locked, the money is split (step 12), the event is marked processed, an audit row is written and the receipt is queued. COMMIT.</li>
+<li>Any error rolls everything back, is written to <code>error_log</code>, and returns an error so the gateway retries later.</li>
+</ol>
+<p>Proved by tests: the same alert sent 5 times at once is credited once; a tampered alert is rejected and nothing is recorded.</p></div>
+<p class="where">Where: <code>src/payments/webhook.ts</code>, <code>src/http/app.ts</code>, <code>test/money-cases.test.ts</code></p>
+</article>
+
+<article class="step" data-s="part" data-r="dev">
+<div class="shead"><span class="num">8</span><h3>Give each member an account number</h3><span class="pill p-part">Partly done</span></div>
+<p class="who">Who: developer, once NAMA’s Paystack account exists</p>
+<p>Each member gets a personal bank account number. Money sent to it lands in NAMA’s bank account and is matched to that member automatically.</p>
+<div class="how"><p class="k">How it was done</p><p><code>assignVirtualAccount</code> in <code>src/payments/virtual-accounts.ts</code> refuses to run until the cooperative has a Paystack split code (or Monnify sub-account code), so an account can never settle anywhere but NAMA’s bank. It creates the account at the gateway, saves it, and allows only one active account per member. Tested against a stand-in for Paystack.</p></div>
+<div class="how todo"><p class="k">Still to do</p><p>Needs NAMA’s split code (step 26). Then run it for every member when the real register is loaded (step 37). A small command or exco button to do this in bulk is part of step 21.</p></div>
+</article>
+
+<article class="step" data-s="done" data-r="dev review">
+<div class="shead"><span class="num">9</span><h3>Sign-in and roles</h3><span class="pill p-done">Done</span></div>
+<p class="who">Who: developer · checked by the reviewer in step 34</p>
+<p>Members and excos sign in safely, and each sees only what their role needs.</p>
+<div class="how"><p class="k">How it was done</p>
+<ul>
+<li>Excos: password (stored with scrypt) plus a 6-digit email code at every login; a session lasts 12 hours.</li>
+<li>Members: phone number plus a 6-digit SMS code. On a new phone or browser, a second code goes to their email (if they have a confirmed one) and an alert is sent. A member session lasts 30 days.</li>
+<li>Codes are random, stored only as a keyed hash (using the secret <code>CODE_PEPPER</code>), expire after 10 minutes and allow 5 tries. Six wrong codes lock the account for 15 minutes, raise an alert and email the treasurer, secretary and president. Session tokens are stored hashed too.</li>
+<li>Roles: member, treasurer, secretary, president, loan_committee, el_support. Every route checks the role and that excos only touch their own cooperative.</li>
+</ul></div>
+<p class="where">Where: <code>src/auth/auth.ts</code>, <code>src/lib/crypto.ts</code>, <code>test/auth.test.ts</code></p>
+</article>
+
+<article class="step" data-s="done" data-r="dev nama">
+<div class="shead"><span class="num">10</span><h3>Import members from Excel</h3><span class="pill p-done">Done</span></div>
+<p class="who">Who: developer built it · the NAMA secretary uses it</p>
+<p>Load NAMA’s existing member register in one go instead of typing 400 members.</p>
+<div class="how"><p class="k">How it was done</p>
+<ul>
+<li>Accepts the first sheet of an .xlsx file, or CSV. Columns: <code>staff_number</code>, <code>full_name</code>, <code>phone</code>, and optionally <code>email</code> and <code>coop_id</code>.</li>
+<li>Phones are turned into the +234 format, including numbers Excel stored without the leading 0. Repeated staff numbers or phones, and ones already registered, are reported.</li>
+<li>All or nothing: if any row is wrong, nothing is imported and every problem is listed with its line number. Each imported member also gets a sign-in record with the member role, and an audit row is written.</li>
+<li>Route <code>POST /coops/:id/members/import</code>, for the secretary, treasurer or EvesLedger support.</li>
+</ul></div>
+<p class="where">Where: <code>src/members/import.ts</code>, <code>src/lib/spreadsheet.ts</code></p>
+</article>
+</div></section>
+
+<!-- ===================================================== PHASE 3 -->
+<section class="phase" id="p3">
+<h2>Phase 3 · Deductions, receipts and the member app <small>sprint 3 · done</small></h2>
+<p>Salary deductions, the loan-first rule, SMS receipts and what members see on their phones.</p>
+<div class="steps">
+
+<article class="step" data-s="done" data-r="dev nama">
+<div class="shead"><span class="num">11</span><h3>Monthly salary-deduction schedules</h3><span class="pill p-done">Done</span></div>
+<p class="who">Who: developer built it · the NAMA treasurer uses it</p>
+<p>The treasurer uploads the month’s payroll deduction sheet; EvesLedger matches each line to a member and posts it.</p>
+<div class="how"><p class="k">How it was done</p>
+<ul>
+<li>Upload (<code>POST /coops/:id/deductions?period=2026-11-01</code>): .xlsx or CSV with <code>staff_number</code> and <code>amount</code>. Only one schedule per month. Each line becomes matched, unknown staff number, unreadable amount, or repeated, and the treasurer sees the flagged lines before posting.</li>
+<li>Post (<code>POST /deductions/:id/post</code>): one transaction for the whole schedule. All members are locked in order; each matched line pays loan instalments due by the end of that month first, then savings; each member gets an SMS receipt. A schedule can only be posted once. Flagged lines are never posted.</li>
+</ul></div>
+<p class="where">Where: <code>src/deductions/deductions.ts</code></p>
+</article>
+
+<article class="step" data-s="done" data-r="dev review">
+<div class="shead"><span class="num">12</span><h3>The loan-first split</h3><span class="pill p-done">Done</span></div>
+<p class="who">Who: developer · checked by the reviewer in step 34</p>
+<p>Money coming in clears any overdue loan instalment first; the rest goes to savings.</p>
+<div class="how"><p class="k">How it was done</p>
+<p><code>postIncoming</code> in <code>src/ledger/incoming.ts</code> finds the member’s unpaid instalments that are due, oldest first, and locks them. It pays as many as the money covers, writes one loan-repayment entry, closes the loan when every instalment is paid, then credits any remainder to savings and queues the receipt. Example: ₦10,500 overdue, member pays ₦10,000 → all ₦10,000 to the loan; pays another ₦10,000 → ₦500 to the loan, ₦9,500 to savings.</p>
+<p>Proved by test: if anything fails half-way through a split, everything is undone and the error is logged.</p></div>
+</article>
+
+<article class="step" data-s="done" data-r="dev">
+<div class="shead"><span class="num">13</span><h3>SMS receipts and messages</h3><span class="pill p-done">Done</span></div>
+<p class="who">Who: developer</p>
+<p>Every payment sends the member a receipt; sign-in codes and alerts go out the same way.</p>
+<div class="how"><p class="k">How it was done</p>
+<ul>
+<li>Messages are written to a <code>notifications</code> table inside the same transaction as the money, then sent after the commit. A broken SMS provider can never undo a payment; failed messages are retried up to 5 times.</li>
+<li>Providers behind one interface: a console printer for development, Termii for live (<code>src/notify/providers.ts</code>), and an in-memory one for tests.</li>
+<li>Example receipt: “NAMA Staff Cooperative: ₦10,000.00 received 25 Nov 2026. Savings bal ₦25,000.00.”</li>
+</ul></div>
+<p class="where">Live sending needs a Termii account (step 27). Email has only the console printer so far (step 25).</p>
+</article>
+
+<article class="step" data-s="done" data-r="dev">
+<div class="shead"><span class="num">14</span><h3>The member app</h3><span class="pill p-done">Done</span></div>
+<p class="who">Who: developer</p>
+<p>A phone app (opened from a link, installable, no app store) showing a member’s savings, account number, loan and activity.</p>
+<div class="how"><p class="k">How it was done</p>
+<ul>
+<li>Files in <code>public/app/</code>, served by <code>src/http/member-app.ts</code> at <code>/app/&lt;coop-short-name&gt;</code>, e.g. <code>/app/nama</code>. About 23 KB in total; deep purple and gold; big numbers; most-needed action (pay in) at the top.</li>
+<li>Safety: no inline scripts (strict Content Security Policy), and all text is added as plain text, never as HTML. Each member only ever receives their own figures from <code>GET /me/summary</code>.</li>
+<li>Offline: a service worker keeps the app’s files, and the last figures are saved on the phone and shown with an “offline” note.</li>
+<li>Checked on a 360-pixel Android-size screen with real sign-in, and with no data connection.</li>
+</ul></div>
+</article>
+</div></section>
+
+<!-- ===================================================== PHASE 4 -->
+<section class="phase" id="p4">
+<h2>Phase 4 · Loans, billing and reconciliation <small>logic built · screens and schedules still to do</small></h2>
+<div class="steps">
+
+<article class="step" data-s="part" data-r="dev nama">
+<div class="shead"><span class="num">15</span><h3>Loans</h3><span class="pill p-part">Partly done</span></div>
+<p class="who">Who: developer · NAMA gives the by-laws</p>
+<div class="how"><p class="k">How it was done</p>
+<ul>
+<li>Apply (<code>applyForLoan</code>): amount, months (1–120), purpose, guarantors, and a flat interest rate set on that application (0–100% of the loan for its whole length).</li>
+<li>Approve (<code>decideLoan</code>): only loan committee, president or treasurer; never your own loan; one decision per person; approved when the cooperative’s required number is reached (default 2).</li>
+<li>Pay out (<code>recordDisbursement</code>): only records a payout NAMA’s signatories already made from the bank, with its bank reference. Creates the repayment schedule and records the amount owed.</li>
+<li>Schedule (<code>buildSchedule</code>): interest = loan × rate; equal monthly instalments rounded to the kobo, the last one absorbing the rounding. Example: ₦60,000 at 5% over 6 months → ₦3,000 interest, 6 × ₦10,500.</li>
+</ul></div>
+<div class="how todo"><p class="k">Still to do</p><p>By-law checks and the screens and routes for excos (step 22). The functions exist but nothing calls them over the web yet.</p></div>
+<p class="where">Where: <code>src/loans/loans.ts</code></p>
+</article>
+
+<article class="step" data-s="part" data-r="dev">
+<div class="shead"><span class="num">16</span><h3>Billing and reconciliation</h3><span class="pill p-part">Partly done</span></div>
+<div class="how"><p class="k">How it was done</p>
+<ul>
+<li>Billing (<code>runMonthlyBilling</code>): one invoice per month = active members × ₦150. Option A: the coop pays it all. B: members pay it all. C: members pay a set share. For B and C, one “Service charge” line per active member. Running it twice for a month changes nothing.</li>
+<li>Reconciliation (<code>reconcile</code>): EvesLedger’s gateway total must equal the gateway’s gross figure, and the bank’s credits must equal gateway gross − gateway fees + salary deductions, to the kobo. Any difference is saved and raises an alert.</li>
+</ul></div>
+<div class="how todo"><p class="k">Still to do</p><p>Run these automatically (step 24), fetch the gateway’s settlement report instead of typing figures in, and add the exco approval needed to change the billing option.</p></div>
+<p class="where">Where: <code>src/billing/billing.ts</code>, <code>src/reconcile/reconcile.ts</code></p>
+</article>
+</div></section>
+
+<!-- ===================================================== PHASE 5 -->
+<section class="phase" id="p5">
+<h2>Phase 5 · Quality and hand-over material <small>done</small></h2>
+<div class="steps">
+
+<article class="step" data-s="done" data-r="dev review">
+<div class="shead"><span class="num">17</span><h3>Automated tests</h3><span class="pill p-done">Done</span></div>
+<div class="how"><p class="k">How it was done</p>
+<p>54 tests in 8 files run against a real PostgreSQL database, rebuilt from scratch at the start of each run (it refuses to wipe any database whose name lacks “test”). <code>money-cases.test.ts</code> holds the 7 money cases from <code>CLAUDE.md</code>. The others cover the ledger rules, sign-in and lockout, the web routes and security headers, the member app, Excel files and loans, and creating account numbers. Run with <code>npm test</code>; all 54 pass.</p></div>
+</article>
+
+<article class="step" data-s="done" data-r="dev">
+<div class="shead"><span class="num">18</span><h3>Automatic checks on GitHub</h3><span class="pill p-done">Done</span></div>
+<div class="how"><p class="k">How it was done</p>
+<p><code>.github/workflows/ci.yml</code> starts a PostgreSQL 16 service, installs packages, runs the type check and all tests on every push. On 26 Nov it was moved to <code>actions/checkout@v7</code> and <code>actions/setup-node@v7</code> to clear GitHub’s Node 20 warning. Results show under the repository’s Actions tab.</p></div>
+</article>
+
+<article class="step" data-s="done" data-r="dev">
+<div class="shead"><span class="num">19</span><h3>Set-up guide and demo data</h3><span class="pill p-done">Done</span></div>
+<div class="how"><p class="k">How it was done</p>
+<p>Settings are read from a <code>.env</code> file (copied from <code>.env.example</code>, never committed). <code>README.md</code> walks through installing Node.js 22, PostgreSQL 16 and Git, getting the code, creating the databases, and running it. <code>npm run seed:demo</code> creates a demo cooperative with members, payments, a loan and a deduction month.</p>
+<pre>git clone -b claude/clever-pasteur-wt6c2p https://github.com/EdnaE/EL.git
+cd EL &amp;&amp; npm install
+cp .env.example .env        # then set CODE_PEPPER to long random text
+npm run migrate &amp;&amp; npm run seed:demo &amp;&amp; npm run dev
+# open http://localhost:3000/app/nama-demo · sign in with 0803 123 4567 · code prints in the terminal</pre>
+<p>The production build (<code>npm run build</code>, then <code>node dist/server.js</code>) was checked on 16 Dec: it compiles, starts and serves the app.</p></div>
+</article>
+
+<article class="step" data-s="done" data-r="owner nama">
+<div class="shead"><span class="num">20</span><h3>Demos and the progress brief</h3><span class="pill p-done">Done</span></div>
+<div class="how"><p class="k">How it was done</p>
+<p><code>npm run build:demo</code> bundles the real member app with a stand-in server and example data into one clickable page. A clickable preview of the exco dashboard was made on example data (<code>docs/previews/exco-dashboard-preview.html</code>), plus a 32-slide progress brief for NAMA and developers. All three open from links; share them from each page’s Share menu.</p></div>
+</article>
+</div></section>
+
+<!-- ===================================================== PHASE 6 -->
+<section class="phase" id="p6">
+<h2>Phase 6 · Build what is left <small>developer work</small></h2>
+<p>A developer joining now starts here, after running the project on their computer (step 19).</p>
+<div class="steps">
+
+<article class="step" data-s="next" data-r="dev">
+<div class="shead"><span class="num">21</span><h3>Exco dashboard</h3><span class="pill p-next">Next</span></div>
+<p class="who">Who: developer · sprint 4</p>
+<p>The screen excos use every month: who has paid, who owes, who is in arrears, uploads, reminders and the audit log.</p>
+<div class="how todo"><p class="k">How to do it</p>
+<ol>
+<li>Use the preview (<code>docs/previews/exco-dashboard-preview.html</code>) as the design. Serve the real page like the member app: plain files under <code>public/</code>, no inline scripts.</li>
+<li>Add routes, each checking role and cooperative: a month summary (received, paid, owing, arrears, loans outstanding) worked out from ledger entries; a member list with status and search; the audit log, newest first; and a “send reminders” action that queues SMS for members who haven’t paid.</li>
+<li>Add the screens that call the existing upload, import and posting routes, showing flagged lines before posting.</li>
+<li>Add cooperative set-up (name, bank details, short name, split code), which today can only be done directly in the database, and a bulk “give account numbers” action using step 8.</li>
+<li>Every exco action writes an audit row. Write tests with each route, and keep the 7 money tests passing.</li>
+</ol>
+<p class="done-when"><b>Done when:</b> a treasurer can sign in, see the month, upload and post a schedule, and send reminders, all on staging.</p></div>
+</article>
+
+<article class="step" data-s="todo" data-r="dev nama">
+<div class="shead"><span class="num">22</span><h3>Loan screens and by-law checks</h3><span class="pill p-todo">To do</span></div>
+<p class="who">Who: developer · NAMA supplies the by-laws · sprint 5</p>
+<div class="how todo"><p class="k">How to do it</p>
+<ol>
+<li>NAMA confirms in writing: largest loan allowed (for example a multiple of savings), guarantors needed, any limit on the rate, months allowed, and whether 2 or 3 excos approve.</li>
+<li>Add these checks inside <code>applyForLoan</code>, with a test for each.</li>
+<li>Add routes and screens: members apply from the app; guarantors accept or decline; the loan committee approves; the treasurer records the payout with its bank reference.</li>
+</ol></div>
+</article>
+
+<article class="step" data-s="todo" data-r="dev">
+<div class="shead"><span class="num">23</span><h3>Statements, AGM reports and registry export</h3><span class="pill p-todo">To do</span></div>
+<p class="who">Who: developer · sprint 6</p>
+<div class="how todo"><p class="k">How to do it</p><p>Member statements for any period, worked out from ledger entries; year-end totals for the AGM (contributions, loans out and repaid, charges); and an export of members with CVN and CoopID for the national registry. All read-only, all written to the audit log when downloaded.</p></div>
+</article>
+
+<article class="step" data-s="todo" data-r="dev">
+<div class="shead"><span class="num">24</span><h3>Scheduled jobs</h3><span class="pill p-todo">To do</span></div>
+<div class="how todo"><p class="k">How to do it</p><p>Small scripts run on a timer by the server’s own scheduler (for example cron), so no paid service is needed: daily reconciliation (fetching the gateway’s settlement report through its API), monthly billing on the 1st, and retrying unsent messages every few minutes. Each alerts the excos when something doesn’t match.</p></div>
+</article>
+
+<article class="step" data-s="todo" data-r="dev owner">
+<div class="shead"><span class="num">25</span><h3>Real email sending and request limits</h3><span class="pill p-todo">To do · must fix before launch</span></div>
+<div class="how todo"><p class="k">How to do it</p>
+<ul>
+<li>Email currently only prints to the screen, and production does not block that. Exco sign-in codes would never arrive. Add a real email provider behind the existing <code>Mailer</code> interface (owner picks one, step 28), and make production refuse to start without it, as it already does for SMS.</li>
+<li>Limit how often sign-in codes can be requested per phone and per address, so nobody can run up SMS costs or flood a member.</li>
+</ul></div>
+</article>
+</div></section>
+
+<!-- ===================================================== PHASE 7 -->
+<section class="phase" id="p7">
+<h2>Phase 7 · Accounts and services <small>project owner and NAMA</small></h2>
+<p>These take days to weeks because of paperwork, so start them now, alongside phase 6.</p>
+<div class="steps">
+
+<article class="step" data-s="todo" data-r="nama owner">
+<div class="shead"><span class="num">26</span><h3>Paystack business account and split</h3><span class="pill p-todo">To do</span></div>
+<p class="who">Who: NAMA excos with the project owner</p>
+<div class="how todo"><p class="k">How to do it</p>
+<ol>
+<li>Open a Paystack business account in NAMA’s name and complete its verification (Paystack will ask for the cooperative’s registration documents and its signatories’ details).</li>
+<li>Confirm with Paystack that dedicated virtual accounts are enabled for NAMA, and ask how refunds and settlements work with splits.</li>
+<li>Add NAMA’s own bank account as a sub-account and create a split that sends 100% to it. Copy the split code.</li>
+<li>Give the developer the <b>test</b> secret key and the split code, through a secure channel, never in chat or email. Live keys come only at step 36.</li>
+<li>Optional: the same with Monnify as a backup gateway.</li>
+</ol></div>
+</article>
+
+<article class="step" data-s="todo" data-r="nama owner">
+<div class="shead"><span class="num">27</span><h3>SMS account and sender name</h3><span class="pill p-todo">To do</span></div>
+<div class="how todo"><p class="k">How to do it</p><p>Open a Termii account, add credit, and register a sender name members will trust (for example “NAMA Coop”); approval can take several days. Give the developer the API key securely. Each receipt and sign-in code is one SMS, so agree a monthly budget.</p></div>
+</article>
+
+<article class="step" data-s="todo" data-r="owner">
+<div class="shead"><span class="num">28</span><h3>Choose an email service</h3><span class="pill p-todo">To do</span></div>
+<div class="how todo"><p class="k">How to do it</p><p>Pick a transactional email service with a free or low-cost tier, send from a domain you own (step 29), and set up its sender records so codes don’t land in spam. Needed for step 25.</p></div>
+</article>
+
+<article class="step" data-s="todo" data-r="owner">
+<div class="shead"><span class="num">29</span><h3>Domain and hosting</h3><span class="pill p-todo">To do · approve the cost first</span></div>
+<div class="how todo"><p class="k">How to do it</p><p>Buy a domain (for example a .com.ng name). Choose hosting: one small cloud server for the app, and a PostgreSQL database with point-in-time recovery (a managed database is simplest). Get two or three quotes, approve the monthly cost, and keep staging and production separate.</p></div>
+</article>
+</div></section>
+
+<!-- ===================================================== PHASE 8 -->
+<section class="phase" id="p8">
+<h2>Phase 8 · Staging in test mode <small>developer</small></h2>
+<p>A copy of the system on the internet, using Paystack’s test mode, where nothing touches real money.</p>
+<div class="steps">
+
+<article class="step" data-s="todo" data-r="dev">
+<div class="shead"><span class="num">30</span><h3>Set up the staging server</h3><span class="pill p-todo">To do</span></div>
+<div class="how todo"><p class="k">How to do it</p>
+<ol>
+<li>On the server: install Node.js 22 and connect to PostgreSQL 16.</li>
+<li>Get the code, then <code>npm ci</code> and <code>npm run build</code>.</li>
+<li>Create <code>.env</code> with <code>NODE_ENV=staging</code>, the staging <code>DATABASE_URL</code>, a new long <code>CODE_PEPPER</code>, the Paystack <b>test</b> key and <code>SMS_PROVIDER=termii</code>.</li>
+<li><code>npm run migrate</code>, then run <code>node dist/server.js</code> as a service that restarts itself.</li>
+<li>Put HTTPS in front (a reverse proxy with a free certificate). Check <code>https://&lt;staging&gt;/healthz</code> shows <code>{"ok":true}</code>.</li>
+</ol></div>
+</article>
+
+<article class="step" data-s="todo" data-r="dev">
+<div class="shead"><span class="num">31</span><h3>The ₦100 test transfer</h3><span class="pill p-todo">To do</span></div>
+<div class="how todo"><p class="k">How to do it</p>
+<ol>
+<li>In Paystack’s dashboard (test mode), set the webhook URL to <code>https://&lt;staging&gt;/webhooks/paystack</code>.</li>
+<li>Create the NAMA cooperative on staging with its split code, import a few test members, and give them account numbers (step 8).</li>
+<li>Send a ₦100 test transfer to one test member’s account number.</li>
+</ol>
+<p class="done-when"><b>Done when:</b> the member’s balance goes up by ₦100.00, one ledger entry and one audit row exist, an SMS receipt arrives, and sending the same alert again changes nothing. This is the sprint 2 demo from <code>CLAUDE.md</code>.</p></div>
+</article>
+
+<article class="step" data-s="todo" data-r="dev">
+<div class="shead"><span class="num">32</span><h3>Full run-through on staging</h3><span class="pill p-todo">To do</span></div>
+<div class="how todo"><p class="k">How to do it</p><p>Upload and post a deduction schedule, run a loan from application to repayment, run monthly billing and a reconciliation for a test day, sign in as each role. Fix anything found, with a test for each fix.</p></div>
+</article>
+
+<article class="step" data-s="todo" data-r="dev">
+<div class="shead"><span class="num">33</span><h3>Merge into the main branch</h3><span class="pill p-todo">To do</span></div>
+<div class="how todo"><p class="k">How to do it</p><p>Open a pull request from <code>claude/clever-pasteur-wt6c2p</code>, small and one feature at a time from now on. GitHub runs the tests; the reviewer (step 34) approves the money and security parts before merging.</p></div>
+</article>
+</div></section>
+
+<!-- ===================================================== PHASE 9 -->
+<section class="phase" id="p9">
+<h2>Phase 9 · Hardening</h2>
+<div class="steps">
+
+<article class="step" data-s="todo" data-r="owner review dev">
+<div class="shead"><span class="num">34</span><h3>Human review and security check</h3><span class="pill p-todo">To do</span></div>
+<p class="who">Who: an independent developer chosen by the owner</p>
+<div class="how todo"><p class="k">How to do it</p><p>Required by the Definition of Done for all money and security code. Read first: <code>src/payments/webhook.ts</code>, <code>src/ledger/</code>, <code>src/deductions/deductions.ts</code>, <code>src/loans/loans.ts</code>, <code>src/gateways/</code>, <code>src/auth/auth.ts</code> and <code>migrations/001_init.sql</code>. Also check: <code>npm audit</code>, secrets only in environment variables, the security headers, database access limited to the app’s own user, and the open items in steps 25 and 33.</p></div>
+</article>
+
+<article class="step" data-s="todo" data-r="dev nama">
+<div class="shead"><span class="num">35</span><h3>Backups and a restore drill</h3><span class="pill p-todo">To do</span></div>
+<p class="who">Who: developer · NAMA watches the drill</p>
+<div class="how todo"><p class="k">How to do it</p><p>Target from <code>CLAUDE.md</code>: lose at most 5 minutes of data, and be back within 1 hour. Use continuous database backups with point-in-time recovery, keep copies in a second location, and actually restore production into a spare database once, timing it. Write the steps down. Also write short help text for members and excos.</p></div>
+</article>
+</div></section>
+
+<!-- ===================================================== PHASE 10 -->
+<section class="phase" id="p10">
+<h2>Phase 10 · Launch and pilot</h2>
+<div class="steps">
+
+<article class="step" data-s="todo" data-r="owner dev">
+<div class="shead"><span class="num">36</span><h3>Production with live keys</h3><span class="pill p-todo">To do</span></div>
+<div class="how todo"><p class="k">How to do it</p><p>Repeat step 30 on the production server with <code>NODE_ENV=production</code>, live Paystack keys, the Termii key and the real email service. Production already refuses to start with Paystack test keys or the screen-only SMS provider. Register the live webhook URL in Paystack, and repeat the ₦100 test once with real money.</p></div>
+</article>
+
+<article class="step" data-s="todo" data-r="nama dev">
+<div class="shead"><span class="num">37</span><h3>Load NAMA’s real data</h3><span class="pill p-todo">To do</span></div>
+<div class="how todo"><p class="k">How to do it</p><p>The secretary imports the current register (step 10). Each member is given an account number (step 8). Opening savings and loan balances from NAMA’s old records are entered as dated opening entries and checked against NAMA’s books. Each member then gets an SMS with the app link and their account number.</p></div>
+</article>
+
+<article class="step" data-s="todo" data-r="nama">
+<div class="shead"><span class="num">38</span><h3>Testing by NAMA’s excos</h3><span class="pill p-todo">To do</span></div>
+<div class="how todo"><p class="k">How to do it</p><p>Excos and a small group of members follow a written test script: sign in, make a small payment, upload and post a deduction schedule, run a loan, read a statement. They note anything unclear; fixes are made and re-tested before the pilot starts.</p></div>
+</article>
+
+<article class="step" data-s="todo" data-r="nama owner">
+<div class="shead"><span class="num">39</span><h3>The free 3-month pilot</h3><span class="pill p-todo">To do</span></div>
+<div class="how todo"><p class="k">How to do it</p><p>All ~400 members use it for 3 months at no charge. Check the daily reconciliation every day, hold a short weekly check-in with the excos, and track wrong postings, failed payments and questions. Decide before the pilot how the free period shows on invoices.</p></div>
+</article>
+
+<article class="step" data-s="todo" data-r="nama owner">
+<div class="shead"><span class="num">40</span><h3>After the pilot</h3><span class="pill p-todo">To do</span></div>
+<div class="how todo"><p class="k">How to do it</p><p>Review the pilot with NAMA. Choose the billing option (A coop pays, B members pay, or C split) with exco approval; it starts the following month and members are told in advance. Then offer EvesLedger to the next cooperative.</p></div>
+</article>
+</div></section>
+
+<p class="empty" id="none" hidden>No steps match this filter.</p>
+<p class="foot" style="margin-top:40px">Sources: the EvesLedger code and <code>CLAUDE.md</code> on GitHub, branch <code>claude/clever-pasteur-wt6c2p</code>, as of 16 December 2026. Counts: 40 steps — 16 done, 4 partly done, 1 next, 19 to do.</p>
+</div></main>
+
+<script>
+{
+  const steps = [...document.querySelectorAll('.step')];
+  const phases = [...document.querySelectorAll('.phase')];
+  let role = null, filter = 'all';
+  const apply = () => {
+    let shown = 0;
+    for (const s of steps) {
+      const open = s.dataset.s !== 'done';
+      const ok = filter === 'all' || (filter === 'done' ? !open : open);
+      s.hidden = !ok;
+      const mine = role && s.dataset.r.split(' ').includes(role);
+      s.classList.toggle('hl', !!mine);
+      s.classList.toggle('dim', !!role && !mine);
+      if (ok) shown++;
+    }
+    for (const p of phases) p.hidden = ![...p.querySelectorAll('.step')].some((s) => !s.hidden);
+    document.getElementById('none').hidden = shown > 0;
+    const mineCount = role ? steps.filter((s) => !s.hidden && s.dataset.r.split(' ').includes(role)).length : 0;
+    document.getElementById('count').textContent = `${shown} steps` + (role ? ` · ${mineCount} for you` : '');
+  };
+  document.querySelectorAll('.role').forEach((b) => b.addEventListener('click', () => {
+    role = role === b.dataset.role ? null : b.dataset.role;
+    document.querySelectorAll('.role').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.role === role)));
+    apply();
+    if (role) { const first = steps.find((s) => !s.hidden && s.dataset.r.split(' ').includes(role)); if (first) first.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
+  }));
+  document.querySelectorAll('.chipb').forEach((b) => b.addEventListener('click', () => {
+    filter = b.dataset.f;
+    document.querySelectorAll('.chipb').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    apply();
+  }));
+  apply();
+}
+</script>
